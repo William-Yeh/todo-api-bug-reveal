@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Todo API Bug Reveal UI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">AI 輔助開發：新人版</p>
+      <h1>Todo API Bug Reveal UI</h1>
+      <p class="subtitle">陽春前端，用來快速看見 bug 現象：status code、response body、expected / actual。</p>
+    </div>
+    <div class="api-box">
+      <label for="baseUrl">API Base URL</label>
+      <input id="baseUrl" value="http://localhost:8000" spellcheck="false" />
+      <button id="healthCheckBtn" type="button">Health check</button>
+      <button type="button" data-action="resetApi">Reset API</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="notice">
+      <strong>使用方式：</strong>先啟動 Todo API，再用這個頁面送 request。這個 UI 不是正式產品，只是本教學單元的 bug reveal 工具。
+      如果你的 API port 或 endpoint 不同，請改上方 Base URL，或直接調整本檔案中的 endpoint。
+    </section>
+
+    <section class="grid">
+      <article class="card" id="bugA">
+        <div class="card-header">
+          <span class="badge">Bug A｜主線</span>
+          <h2>Invalid priority 應回 400</h2>
+        </div>
+        <p class="scenario">建立 todo 時，priority 只能是 <code>low</code>、<code>medium</code>、<code>high</code>。輸入 <code>urgent</code> 時，應該被拒絕。</p>
+
+        <label>Title</label>
+        <input id="bugA-title" value="Buy milk" />
+
+        <label>Priority</label>
+        <input id="bugA-priority" value="urgent" />
+
+        <div class="expectation">
+          <div><strong>Expected</strong><br />HTTP 400，response 提到 priority 錯誤</div>
+          <div><strong>Buggy Actual</strong><br />HTTP 201，而且資料被建立</div>
+        </div>
+
+        <button type="button" data-action="runBugA">Run Bug A</button>
+        <pre id="bugA-request" class="request"></pre>
+        <pre id="bugA-output" class="output"></pre>
+      </article>
+
+      <article class="card" id="bugB">
+        <div class="card-header">
+          <span class="badge secondary">Bug B｜快速練習</span>
+          <h2>completed=true filter 回傳錯誤資料</h2>
+        </div>
+        <p class="scenario">查詢 <code>GET /todos?completed=true</code> 時，只應回傳已完成 todo；如果混入未完成項目，就是 bug。</p>
+
+        <div class="button-row">
+          <button type="button" data-action="seedCompletedTodos">Seed sample todos</button>
+          <button type="button" data-action="runBugB">Run Bug B</button>
+        </div>
+
+        <div class="expectation">
+          <div><strong>Expected</strong><br />每筆資料的 completed 都是 true</div>
+          <div><strong>Buggy Actual</strong><br />response 混入 completed=false</div>
+        </div>
+
+        <pre id="bugB-request" class="request"></pre>
+        <pre id="bugB-output" class="output"></pre>
+      </article>
+
+
+      <article class="card" id="bugC">
+        <div class="card-header">
+          <span class="badge tertiary">Bug C｜延伸題</span>
+          <h2>PATCH priority 時不應清空 title</h2>
+        </div>
+        <p class="scenario"><code>PATCH /todos/:id</code> 只應更新 request body 有傳的欄位。只傳 priority 時，原本 title 不應變成 null 或空字串。</p>
+
+        <label>Todo ID</label>
+        <input id="bugC-id" placeholder="先建立 todo，再填入 id" />
+
+        <label>New priority</label>
+        <input id="bugC-priority" value="high" />
+
+        <div class="button-row">
+          <button type="button" data-action="createPatchSample">Create sample todo</button>
+          <button type="button" data-action="runBugC">Run Bug C</button>
+        </div>
+
+        <div class="expectation">
+          <div><strong>Expected</strong><br />priority 改成 high，title 保持原值</div>
+          <div><strong>Buggy Actual</strong><br />title 被清成 null / 空字串</div>
+        </div>
+
+        <pre id="bugC-request" class="request"></pre>
+        <pre id="bugC-output" class="output"></pre>
+      </article>
+
+      <article class="card" id="bugD">
+        <div class="card-header">
+          <span class="badge quaternary">Bug D｜備用 / 課後題</span>
+          <h2>Priority 排序不穩 / 順序錯</h2>
+        </div>
+        <p class="scenario"><code>GET /todos?sort=priority</code> 應依 <code>high → medium → low</code> 排序；如果變成字母順序或順序不穩，就是 bug。</p>
+
+        <div class="button-row">
+          <button type="button" data-action="seedPriorityTodos">Seed priority todos</button>
+          <button type="button" data-action="runBugD">Run Bug D</button>
+        </div>
+
+        <div class="expectation">
+          <div><strong>Expected</strong><br />high → medium → low</div>
+          <div><strong>Buggy Actual</strong><br />字母排序、順序錯，或同順位不穩</div>
+        </div>
+
+        <pre id="bugD-request" class="request"></pre>
+        <pre id="bugD-output" class="output"></pre>
+      </article>
+
+    </section>
+
+    <section class="debug-brief">
+      <h2>Debug Brief 快速產生器</h2>
+      <p>跑完上面的操作後，把現象貼進這份 brief，再丟給 AI。重點：先要求 AI 提出假設，不要立刻修 code。</p>
+      <button type="button" data-action="copyBrief">Copy Debug Brief Template</button>
+      <textarea id="brief" rows="18" spellcheck="false"></textarea>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
